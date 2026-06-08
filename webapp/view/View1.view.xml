@@ -1,0 +1,176 @@
+<mvc:View
+  controllerName="zpromo.controller.View1"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.f"
+  xmlns:layout="sap.ui.layout"
+  xmlns:core="sap.ui.core">
+
+  <Page id="pageView1" showHeader="true" enableScrolling="false" class="promoFioriPage">
+    <customHeader>
+      <Toolbar height="3rem" class="promoShellBar">
+        <Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back"/>
+        <Image src="img/SAP-Logo.svg" width="4rem" height="2rem" densityAware="false" class="promoSapLogo"/>
+        <ToolbarSeparator/>
+        <Title text="Annual Plan" level="H2" class="promoShellTitle"/>
+        <Button icon="sap-icon://slim-arrow-down" type="Transparent" tooltip="Application menu"/>
+        <ToolbarSpacer/>
+        <Button icon="sap-icon://search" type="Transparent" tooltip="Search"/>
+        <Button icon="sap-icon://bell" type="Transparent" tooltip="Notifications"/>
+        <Button icon="sap-icon://tag" type="Transparent" tooltip="Offers"/>
+        <Button icon="sap-icon://sys-find" type="Transparent" tooltip="Inspect"/>
+        <Button icon="sap-icon://sys-help" type="Transparent" tooltip="Help"/>
+        <Avatar displaySize="XS" initials="MV"/>
+      </Toolbar>
+    </customHeader>
+
+    <content>
+      <f:DynamicPage
+        id="promoDynamicPage"
+        fitContent="true"
+        preserveHeaderStateOnScroll="true"
+        toggleHeaderOnTitleClick="false"
+        headerExpanded="{promo>/filtersVisible}"
+        class="promoDynamicPage">
+
+        <f:title>
+          <f:DynamicPageTitle class="promoFilterTitle">
+            <f:heading>
+              <HBox alignItems="Center" renderType="Bare">
+                <Button text="{promo>/variant}" icon="sap-icon://slim-arrow-down" type="Transparent" class="promoVariantButton"/>
+                <Button icon="sap-icon://slim-arrow-down" type="Transparent" tooltip="Variant menu"/>
+              </HBox>
+            </f:heading>
+            <f:actions>
+              <Button text="Add Event" type="Transparent"/>
+              <Button text="Block Overview" type="Transparent"/>
+              <Button text="Import" type="Transparent"/>
+              <Button text="Go" type="Emphasized" press=".onSearch"/>
+              <Button text="Adapt Filters (1)" type="Transparent"/>
+            </f:actions>
+          </f:DynamicPageTitle>
+        </f:title>
+
+        <f:header>
+          <f:DynamicPageHeader pinnable="false" class="promoFilterHeader">
+            <f:content>
+              <layout:Grid defaultSpan="XL3 L3 M4 S12" hSpacing="1" vSpacing="0">
+                <VBox>
+                  <Label text="Year:"/>
+                  <Input value="{promo>/filters/year}" liveChange=".onSearch" width="100%"/>
+                </VBox>
+                <VBox>
+                  <Label text="Name:"/>
+                  <Input value="{promo>/filters/name}" liveChange=".onSearch" showValueHelp="true" width="100%"/>
+                </VBox>
+                <VBox>
+                  <Label text="Tactic:"/>
+                  <Select selectedKey="{promo>/filters/tactic}" change=".onSearch" width="100%">
+                    <core:Item key="" text="All"/>
+                    <core:Item key="In-Store" text="In-Store"/>
+                    <core:Item key="Insert" text="Insert"/>
+                    <core:Item key="Flyer" text="Flyer"/>
+                    <core:Item key="No tactic" text="No tactic"/>
+                  </Select>
+                </VBox>
+              </layout:Grid>
+            </f:content>
+          </f:DynamicPageHeader>
+        </f:header>
+
+        <f:content>
+          <VBox fitContainer="true" class="promoWorkArea">
+            <Toolbar height="2rem" class="promoOffersToolbar">
+              <Title text="Campaign Plan" level="H3"/>
+              <Button text="{promo>/variant}" icon="sap-icon://slim-arrow-down" type="Transparent"/>
+              <Text text="{= '(' + ${promo>/visibleEvents} + ' events)' }" class="promoOfferCount"/>
+              <ToolbarSpacer/>
+              <SegmentedButton selectedKey="{promo>/displayMode}" selectionChange=".onDisplayModeChange">
+                <items>
+                  <SegmentedButtonItem key="grid" icon="sap-icon://grid" tooltip="Grid"/>
+                  <SegmentedButtonItem key="calendar" icon="sap-icon://calendar" tooltip="Calendar"/>
+                </items>
+              </SegmentedButton>
+              <Button icon="sap-icon://copy" type="Transparent" tooltip="Copy"/>
+              <Button icon="sap-icon://action-settings" type="Transparent" tooltip="Settings"/>
+              <Button icon="sap-icon://excel-attachment" type="Transparent" tooltip="Export"/>
+            </Toolbar>
+
+            <Toolbar height="2.65rem" class="promoPeriodToolbar">
+              <Button icon="sap-icon://navigation-left-arrow" type="Transparent" tooltip="Previous"/>
+              <Button text="Today" type="Transparent"/>
+              <Button icon="sap-icon://navigation-right-arrow" type="Transparent" tooltip="Next"/>
+              <Title text="{promo>/periodLabel}" level="H4" class="promoPeriodTitle"/>
+              <ToolbarSpacer/>
+              <Label text="View:"/>
+              <Select selectedKey="{promo>/viewMode}" change=".onViewModeChange" width="7rem">
+                <core:Item key="Months" text="Months"/>
+                <core:Item key="Weeks" text="Weeks"/>
+              </Select>
+            </Toolbar>
+
+            <ScrollContainer height="100%" width="100%" horizontal="true" vertical="true" class="promoCalendarScroll">
+              <VBox width="118rem" class="promoCalendar">
+                <HBox class="promoCalendarHeader" renderType="Bare">
+                  <HBox width="{promo>/offerColumnWidth}" class="promoPlanLeftHeader" renderType="Bare">
+                    <Text text="Category ID" width="12rem" class="promoPlanHeaderText"/>
+                    <Text text="Channel" width="13rem" class="promoPlanHeaderText"/>
+                  </HBox>
+                  <HBox items="{promo>/months}" renderType="Bare">
+                    <items>
+                      <Text text="{promo>name}" width="{promo>/monthWidth}" textAlign="Center" class="promoMonthHeader"/>
+                    </items>
+                  </HBox>
+                </HBox>
+
+                <VBox items="{promo>/filteredRows}" class="promoRows">
+                  <items>
+                    <HBox class="promoCalendarRow" renderType="Bare">
+                      <HBox width="{promo>/offerColumnWidth}" alignItems="Center" class="promoPlanLeftCell">
+                        <Text text="{promo>categoryId}" width="12rem" class="promoPlanCategoryText"/>
+                        <Text text="{promo>channel}" width="13rem" class="promoPlanChannelText"/>
+                      </HBox>
+                      <HBox width="{promo>/timelineWidth}" alignItems="Center" class="promoTimelineTrack" items="{promo>segments}">
+                        <items>
+                          <VBox width="{promo>width}" visible="{promo>isSpacer}" class="promoOffset"/>
+                          <Button
+                            width="{promo>width}"
+                            visible="{promo>isBar}"
+                            text="{promo>title}"
+                            type="{promo>buttonType}"
+                            press=".onCampaignBarPress"
+                            class="promoOfferBar promoOfferBarButton planCampaignBarButton">
+                            <customData>
+                              <core:CustomData key="color" value="{promo>color}" writeToDom="true"/>
+                            </customData>
+                          </Button>
+                        </items>
+                      </HBox>
+                    </HBox>
+                  </items>
+                </VBox>
+              </VBox>
+            </ScrollContainer>
+          </VBox>
+        </f:content>
+
+        <f:footer>
+          <OverflowToolbar class="promoFooterToolbar">
+            <ToolbarSpacer/>
+            <Button text="Create Offer" type="Transparent"/>
+            <Button text="Create from Vendor Fund" type="Transparent"/>
+            <Button text="Copy" type="Transparent" enabled="{= !!${promo>/selectedOfferId} }"/>
+            <Button text="Edit" type="Transparent" enabled="{= !!${promo>/selectedOfferId} }"/>
+            <Button text="Delete" type="Transparent" enabled="{= !!${promo>/selectedOfferId} }"/>
+            <Button text="Status" type="Transparent"/>
+            <Button text="Transfer" type="Transparent"/>
+            <Button text="Update" type="Transparent"/>
+            <Button text="Collision Detection" type="Transparent"/>
+            <Button text="Assign Content" type="Transparent"/>
+            <Button text="Close Out" type="Transparent"/>
+          </OverflowToolbar>
+        </f:footer>
+      </f:DynamicPage>
+    </content>
+  </Page>
+</mvc:View>

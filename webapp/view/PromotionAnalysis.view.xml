@@ -1,0 +1,169 @@
+<mvc:View
+  controllerName="zpromo.controller.PromotionAnalysis"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.f"
+  xmlns:layout="sap.ui.layout"
+  xmlns:core="sap.ui.core">
+
+  <Page showHeader="true" class="promoAnalysisPage">
+    <customHeader>
+      <Toolbar height="3rem" class="promoShellBar">
+        <Button icon="sap-icon://nav-back" type="Transparent" press=".onNavBack" tooltip="Back"/>
+        <Image src="img/SAP-Logo.svg" width="4rem" height="2rem" densityAware="false" class="promoSapLogo"/>
+        <ToolbarSeparator/>
+        <Title text="Promotion In-Flight Analysis" level="H2" class="promoShellTitle"/>
+        <ToolbarSpacer/>
+        <ObjectStatus title="Category" text="{analysis>/category}" state="Information"/>
+        <Button icon="sap-icon://search" type="Transparent" tooltip="Search"/>
+        <Button icon="sap-icon://bell" type="Transparent" tooltip="Notifications"/>
+        <Avatar displaySize="XS" initials="AM"/>
+      </Toolbar>
+    </customHeader>
+
+    <content>
+      <f:DynamicPage fitContent="true" preserveHeaderStateOnScroll="true" toggleHeaderOnTitleClick="false">
+        <f:title>
+          <f:DynamicPageTitle>
+            <f:heading>
+              <ObjectIdentifier title="{analysis>/title}" text="{analysis>/subtitle}"/>
+            </f:heading>
+            <f:actions>
+              <Button text="Refresh" icon="sap-icon://refresh" type="Transparent" press=".onRefresh"/>
+              <Button text="Export" icon="sap-icon://excel-attachment" type="Transparent"/>
+            </f:actions>
+          </f:DynamicPageTitle>
+        </f:title>
+
+        <f:header>
+          <f:DynamicPageHeader pinnable="false">
+            <f:content>
+              <layout:Grid defaultSpan="XL2 L3 M6 S12" hSpacing="1" vSpacing="1">
+                <VBox>
+                  <Label text="Channel"/>
+                  <Select selectedKey="{analysis>/filters/channel}" width="100%">
+                    <core:Item key="Store" text="Store"/>
+                    <core:Item key="Online" text="Online"/>
+                    <core:Item key="Display" text="Display: In-Store"/>
+                  </Select>
+                </VBox>
+                <VBox>
+                  <Label text="Duration From"/>
+                  <DatePicker value="{analysis>/filters/startDate}" displayFormat="short" valueFormat="yyyy-MM-dd" width="100%"/>
+                </VBox>
+                <VBox>
+                  <Label text="Duration To"/>
+                  <DatePicker value="{analysis>/filters/endDate}" displayFormat="short" valueFormat="yyyy-MM-dd" width="100%"/>
+                </VBox>
+                <VBox>
+                  <Label text="View"/>
+                  <Select selectedKey="{analysis>/filters/view}" width="100%">
+                    <core:Item key="Base" text="Base View"/>
+                    <core:Item key="Compliance" text="Compliance View"/>
+                  </Select>
+                </VBox>
+              </layout:Grid>
+            </f:content>
+          </f:DynamicPageHeader>
+        </f:header>
+
+        <f:content>
+          <VBox class="promoAnalysisContent">
+            <layout:Grid defaultSpan="XL2 L3 M6 S12" hSpacing="1" vSpacing="1" class="promoKpiGrid">
+              <GenericTile header="Sales" subheader="Current Category Performance" class="promoKpiTile">
+                <TileContent>
+                  <NumericContent value="{analysis>/kpis/sales}" scale="%" valueColor="Good" icon="sap-icon://line-chart"/>
+                </TileContent>
+              </GenericTile>
+              <GenericTile header="Profit" subheader="Current Category Performance" class="promoKpiTile">
+                <TileContent>
+                  <NumericContent value="{analysis>/kpis/profit}" scale="%" valueColor="Good" icon="sap-icon://business-objects-experience"/>
+                </TileContent>
+              </GenericTile>
+              <GenericTile header="Margin" subheader="Current Category Performance" class="promoKpiTile">
+                <TileContent>
+                  <NumericContent value="{analysis>/kpis/margin}" scale="%" valueColor="Critical" icon="sap-icon://target-group"/>
+                </TileContent>
+              </GenericTile>
+              <GenericTile header="Vendor Funds" subheader="Settled Agreements" class="promoKpiTile">
+                <TileContent>
+                  <NumericContent value="{analysis>/kpis/vendorFundsSettled}" scale="%" valueColor="Good" icon="sap-icon://money-bills"/>
+                </TileContent>
+              </GenericTile>
+              <GenericTile header="Average Basket" subheader="Participation" class="promoKpiTile">
+                <TileContent>
+                  <NumericContent value="{analysis>/kpis/averageBasket}" scale="USD" valueColor="Neutral" icon="sap-icon://sales-quote"/>
+                </TileContent>
+              </GenericTile>
+              <GenericTile header="Store Compliance" subheader="Overall" class="promoKpiTile">
+                <TileContent>
+                  <NumericContent value="{analysis>/kpis/compliance}" scale="%" valueColor="Good" icon="sap-icon://accept"/>
+                </TileContent>
+              </GenericTile>
+            </layout:Grid>
+
+            <layout:Grid defaultSpan="XL3 L3 M6 S12" hSpacing="1" vSpacing="1" class="promoSummaryGrid">
+              <Panel headerText="Offers" class="promoSummaryPanel">
+                <ObjectNumber number="{analysis>/summary/offers}" emphasized="true"/>
+                <Text text="Based on Duration Selection"/>
+              </Panel>
+              <Panel headerText="Projected Total Sales" class="promoSummaryPanel">
+                <ObjectNumber number="{analysis>/summary/projectedSales}" unit="USD" emphasized="true"/>
+                <Text text="Based on Duration Selection"/>
+              </Panel>
+              <Panel headerText="Actual Total Sales" class="promoSummaryPanel">
+                <ObjectNumber number="{analysis>/summary/actualSales}" unit="USD" emphasized="true"/>
+                <Text text="Based on Duration Selection"/>
+              </Panel>
+              <Panel headerText="Compliance Progress" class="promoSummaryPanel">
+                <ProgressIndicator percentValue="{analysis>/kpis/compliance}" displayValue="{= ${analysis>/kpis/compliance} + '%'}" state="Success"/>
+                <Text text="Based on Duration Selection"/>
+              </Panel>
+            </layout:Grid>
+
+            <Table
+              inset="false"
+              growing="true"
+              growingThreshold="10"
+              items="{analysis>/rows}"
+              class="promoAnalysisTable">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Title text="Offer Compliance Details"/>
+                  <ToolbarSpacer/>
+                  <Button icon="sap-icon://action-settings" type="Transparent"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="6rem"><Text text="Offer ID"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Offer Name"/></Column>
+                <Column width="8rem" minScreenWidth="Tablet" demandPopin="true"><Text text="Start Date"/></Column>
+                <Column width="8rem" minScreenWidth="Tablet" demandPopin="true"><Text text="End Date"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Channel"/></Column>
+                <Column hAlign="Center" width="8rem"><Text text="Offer"/></Column>
+                <Column hAlign="Center" width="8rem"><Text text="Inventory"/></Column>
+                <Column hAlign="Center" width="8rem"><Text text="Compliance"/></Column>
+                <Column hAlign="End" width="8rem"><Text text="Compliance %"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    <Link text="{analysis>id}" press=".onOfferIdPress" class="promoOfferIdLink"/>
+                    <Text text="{analysis>name}" wrapping="false"/>
+                    <Text text="{analysis>startDate}"/>
+                    <Text text="{analysis>endDate}"/>
+                    <Text text="{analysis>channel}"/>
+                    <ObjectStatus icon="sap-icon://circle-task-2" state="{analysis>offerState}"/>
+                    <ObjectStatus icon="sap-icon://circle-task-2" state="{analysis>inventoryState}"/>
+                    <ObjectStatus icon="sap-icon://circle-task-2" state="{analysis>complianceState}"/>
+                    <ObjectNumber number="{analysis>compliancePct}" unit="%"/>
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </VBox>
+        </f:content>
+      </f:DynamicPage>
+    </content>
+  </Page>
+</mvc:View>

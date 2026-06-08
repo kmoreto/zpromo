@@ -1,0 +1,101 @@
+<mvc:View
+  controllerName="zpromo.controller.OfferDetail"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.f"
+  xmlns:layout="sap.ui.layout">
+
+  <Page showHeader="true" class="promoAnalysisPage">
+    <customHeader>
+      <Toolbar height="3rem" class="promoShellBar">
+        <Button icon="sap-icon://nav-back" type="Transparent" press=".onNavBack" tooltip="Back"/>
+        <Image src="img/SAP-Logo.svg" width="4rem" height="2rem" densityAware="false" class="promoSapLogo"/>
+        <ToolbarSeparator/>
+        <Title text="Offer Detail" level="H2" class="promoShellTitle"/>
+        <ToolbarSpacer/>
+        <ObjectStatus title="Offer" text="{offer>/id}" state="{offer>/complianceState}"/>
+        <Button icon="sap-icon://action-settings" type="Transparent" tooltip="Settings"/>
+        <Avatar displaySize="XS" initials="AM"/>
+      </Toolbar>
+    </customHeader>
+
+    <content>
+      <f:DynamicPage fitContent="true" preserveHeaderStateOnScroll="true" toggleHeaderOnTitleClick="false">
+        <f:title>
+          <f:DynamicPageTitle>
+            <f:heading>
+              <ObjectIdentifier title="{offer>/name}" text="{= 'Offer ID ' + ${offer>/id} + ' - ' + ${offer>/channel} }"/>
+            </f:heading>
+            <f:actions>
+              <Button text="Edit" icon="sap-icon://edit" type="Transparent"/>
+              <Button text="Approve" icon="sap-icon://accept" type="Emphasized"/>
+            </f:actions>
+          </f:DynamicPageTitle>
+        </f:title>
+
+        <f:content>
+          <VBox class="promoAnalysisContent">
+            <layout:Grid defaultSpan="XL3 L3 M6 S12" hSpacing="1" vSpacing="1" class="promoSummaryGrid">
+              <Panel headerText="Offer Performance" class="promoSummaryPanel">
+                <ObjectStatus title="Offer" state="{offer>/offerState}" text="{offer>/offerState}"/>
+                <ObjectStatus title="Inventory" state="{offer>/inventoryState}" text="{offer>/inventoryState}"/>
+                <ObjectStatus title="Compliance" state="{offer>/complianceState}" text="{offer>/complianceState}"/>
+              </Panel>
+              <Panel headerText="Sales" class="promoSummaryPanel">
+                <ObjectNumber number="{offer>/projectedSales}" unit="Projected USD" emphasized="true"/>
+                <ObjectNumber number="{offer>/actualSales}" unit="Actual USD"/>
+              </Panel>
+              <Panel headerText="Compliance" class="promoSummaryPanel">
+                <ProgressIndicator percentValue="{offer>/compliancePct}" displayValue="{= ${offer>/compliancePct} + '%'}" state="{offer>/complianceState}"/>
+                <Text text="Calculated for selected offer"/>
+              </Panel>
+              <Panel headerText="Basket Lift" class="promoSummaryPanel">
+                <ObjectNumber number="{offer>/basketLift}" unit="%"/>
+                <Text text="Versus baseline basket activity"/>
+              </Panel>
+            </layout:Grid>
+
+            <Panel headerText="Offer Attributes" class="promoDetailPanel">
+              <layout:Grid defaultSpan="XL3 L3 M6 S12" hSpacing="1" vSpacing="1">
+                <ObjectAttribute title="Campaign" text="{offer>/campaign}"/>
+                <ObjectAttribute title="Location" text="{offer>/location}"/>
+                <ObjectAttribute title="Start Date" text="{offer>/startDate}"/>
+                <ObjectAttribute title="End Date" text="{offer>/endDate}"/>
+                <ObjectAttribute title="Channel" text="{offer>/channel}"/>
+                <ObjectAttribute title="Compliance %" text="{= ${offer>/compliancePct} + '%' }"/>
+              </layout:Grid>
+            </Panel>
+
+            <Table items="{offer>/stores}" class="promoAnalysisTable">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Title text="Store Execution"/>
+                  <ToolbarSpacer/>
+                  <Button icon="sap-icon://excel-attachment" type="Transparent"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="Store"/></Column>
+                <Column><Text text="Region"/></Column>
+                <Column hAlign="End"><Text text="Projected"/></Column>
+                <Column hAlign="End"><Text text="Actual"/></Column>
+                <Column hAlign="Center"><Text text="Execution"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    <ObjectIdentifier title="{offer>store}" text="{offer>id}"/>
+                    <Text text="{offer>region}"/>
+                    <ObjectNumber number="{offer>projected}" unit="USD"/>
+                    <ObjectNumber number="{offer>actual}" unit="USD"/>
+                    <ObjectStatus text="{offer>execution}" state="{offer>state}"/>
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </VBox>
+        </f:content>
+      </f:DynamicPage>
+    </content>
+  </Page>
+</mvc:View>
